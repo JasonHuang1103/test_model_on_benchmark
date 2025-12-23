@@ -1,0 +1,42 @@
+# VideoMME Benchmark Configuration
+# Multimodal video understanding benchmark with multiple-choice questions
+# Covers various video understanding tasks including knowledge, reasoning, and perception
+
+# Dataset paths
+dataset_path: "./benchmarks/VideoMME/test.jsonl"
+data_root: "./benchmarks/VideoMME"
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Watch the video carefully and answer the following question.
+        Question: {question}
+        Choices:
+        {choices}
+        Provide only the letter of the correct answer (A, B, C, or D). Do not include any explanation.
+
+# Field mappings
+field_mappings:
+    question_id_field: "question_id" # Question identifier
+    video_id_field: "videoID" # Video identifier (used to construct path)
+    question_field: "question" # Question text
+    answer_field: "answer" # Answer letter (A/B/C/D)
+    options_field: "options" # Options (string representation of list)
+    duration_field: "duration" # Video duration (short/medium/long)
+    domain_field: "domain" # Video domain
+    sub_category_field: "sub_category" # Video subcategory
+    task_type_field: "task_type" # Task type
+
+# Sampling configuration
+sampling:
+    limit: 0 # 0 = use all samples (2701 questions)
+    shuffle: False
+
+# Evaluation configuration
+evaluation:
+    metric: "accuracy"
+    extract_answer_fn: "extract_mcq_letter" # Extract A/B/C/D from response
+

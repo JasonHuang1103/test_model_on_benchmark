@@ -1,0 +1,46 @@
+# Qwen3-Omni Model Configuration
+# Preprocessing and inference settings for Qwen3-Omni-30B-A3B-Instruct
+
+# Model path (local)
+model_path: "./Qwen3-Omni-30B-A3B-Instruct"
+
+# vLLM Engine Settings
+tensor_parallel_size: 4 # Number of GPUs (0 = auto-detect all visible GPUs)
+gpu_memory_utilization: 0.70 # GPU memory utilization (0.0-1.0) - Reduced to leave headroom for audio processing
+max_model_len: 16384 # Maximum context length
+max_num_seqs: 1 # Batch size (concurrent sequences) - Reduced to minimize memory pressure
+seed: 42 # Random seed for reproducibility
+
+# Sampling Parameters (default values, can be overridden per benchmark)
+sampling:
+    temperature: 0.0 # Greedy decoding by default
+    top_p: 1.0
+    max_tokens: 512
+
+# Media Preprocessing Settings
+preprocessing:
+    # Video settings
+    fps: 2.0 # Target frames per second
+    min_frames: 4 # Minimum number of frames
+    max_frames: 32 # Maximum number of frames
+    min_pixels: 3316 # Minimum pixels per frame
+    max_pixels: 100352 # Maximum pixels per frame
+    total_pixels: 3211264 # Total pixel budget (max_pixels * max_frames)
+
+    # Audio settings
+    sample_rate: 16000 # Audio sample rate in Hz
+    channels: 1 # Mono audio
+
+    # Image settings (if needed for image-only benchmarks)
+    image_min_pixels: 3316
+    image_max_pixels: 100352
+
+# Multimodal limits per prompt (kept for documentation; vLLM 0.5.* may not enforce)
+mm_limits:
+    video: 1 # Max video objects per prompt
+    audio: 1 # Max audio objects per prompt
+    image: 1 # Max image objects per prompt (use for image benchmarks)
+
+# Data transfer mode
+use_base64: false # If true, embed media as data URIs; if false, use file paths (faster)
+

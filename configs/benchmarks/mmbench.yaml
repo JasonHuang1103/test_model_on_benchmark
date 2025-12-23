@@ -1,0 +1,53 @@
+# MMBench Configuration
+# Comprehensive multimodal benchmark for evaluating vision-language models
+# Covers various visual reasoning tasks with multiple-choice questions
+
+# Dataset paths
+dataset_path: "./benchmarks/MMBench/test.jsonl"  # Test dataset
+data_root: "./benchmarks/MMBench"  # Root directory for image files
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Carefully examine the image and answer the following question based on what you observe.
+        
+        {question}
+        
+        {choices}
+        
+        Please answer with exactly one letter: {choice_letters}. Your response should be just the letter (A, B, C, or D) without any additional explanation.
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "question"  # Question text
+    hint_field: "hint"  # Additional context/hint
+    answer_field: "answer"  # Ground truth answer (letter A/B/C/D)
+    image_path_field: "image_path"  # Relative path to image (e.g., "image/xxx.png")
+    id_field: "index"  # Item index/ID
+    option_fields: ["A", "B", "C", "D"]  # Option field names
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0  # Greedy decoding for consistency
+    top_p: 1.0
+    max_tokens: 128  # Short responses expected (just A/B/C/D)
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy"  # Main metric
+    # Note: Answer field may be empty in test set - evaluation will skip those items
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   image_min_pixels: 224 * 224
+#   image_max_pixels: 1280 * 28 * 28
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+

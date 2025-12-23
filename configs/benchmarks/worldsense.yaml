@@ -1,0 +1,41 @@
+# WorldSense Benchmark Configuration
+# Multimodal video understanding with 3172 tasks across 1662 videos
+# Tasks span 3 domains (Understanding, Recognition, Reasoning) and 26 task types
+
+# Dataset paths
+dataset_path: "./benchmarks/WorldSense/worldsense_qa.json"
+data_root: "./benchmarks/WorldSense"
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Watch the video carefully and answer the following question.
+        Question: {question}
+        Choices:
+        {choices}
+        Provide only the letter of the correct answer (A, B, C, or D). Do not include any explanation.
+
+# Field mappings (how to extract fields from flattened task items)
+field_mappings:
+    video_id_field: "video_id" # Video identifier (used to construct path)
+    question_field: "question" # Question text
+    answer_field: "answer" # Answer letter (A/B/C/D)
+    candidates_field: "candidates" # List of choice strings with letter prefixes
+    task_domain_field: "task_domain" # Task domain (Understanding/Recognition/Reasoning)
+    task_type_field: "task_type" # Task type (26 types)
+    domain_field: "domain" # Video domain (Music, Sports, etc.)
+    sub_category_field: "sub_category" # Video subcategory
+
+# Sampling configuration
+sampling:
+    limit: 0 # 0 = use all samples (3172 tasks)
+    shuffle: False
+
+# Evaluation configuration
+evaluation:
+    metric: "accuracy"
+    extract_answer_fn: "extract_mcq_letter" # Extract A/B/C/D from response
+

@@ -1,0 +1,65 @@
+# Video-Holmes Benchmark Configuration
+# Video reasoning benchmark with multiple question types
+
+# Dataset paths
+dataset_path: "./benchmarks/Video-Holmes/Benchmark/test_Video-Holmes.json"
+data_root: "./benchmarks/Video-Holmes/Benchmark/videos" # Directory containing video files
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Based on the given video, reason and answer the single-choice question. 
+        Provide your reasoning between the <think> and </think> tags, and then give your final answer between the <answer> and </answer> tags.
+
+        The question is: {question}
+        The options are: {options}
+
+        Your answer:
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_id_field: "Question ID"
+    question_type_field: "Question Type"
+    question_field: "Question"
+    options_field: "Options" # Dictionary with keys A, B, C, D, E, F
+    answer_field: "Answer" # Single letter (A-F)
+    video_id_field: "video ID"
+    explanation_field: "Explanation"
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0 # Greedy decoding for reasoning tasks
+    top_p: 1.0
+    max_tokens: 1024 # Allow longer responses for reasoning
+
+# Video preprocessing settings (inherits from model config, can override)
+preprocessing:
+    fps: 2.0 # Sample 2 frames per second
+    min_frames: 4
+    max_frames: 32 # Video-Holmes videos can be long, limit to 32 frames
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy" # Main metric
+    extract_answer_fn: "extract_mcq_letter" # Extract A/B/C/D/E/F
+
+    # Question types for Video-Holmes
+    question_types:
+        - "SR" # Spatial Reasoning
+        - "IMC" # Intention and Motivation Comprehension
+        - "TCI" # Temporal and Causal Inference
+        - "TA" # Temporal Analysis
+        - "MHR" # Multi-hop Reasoning
+        - "PAR" # Procedural and Action Recognition
+        - "CTI" # Contextual and Temporal Inference
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+    save_reasoning: true # Save extracted <think> reasoning
+

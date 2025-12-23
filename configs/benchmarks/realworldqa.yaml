@@ -1,0 +1,43 @@
+# RealWorldQA Configuration
+# Visual reasoning benchmark with real-world scenarios
+# Supports both multiple choice and open-ended questions
+
+# Dataset paths
+dataset_path: "./benchmarks/RealWorldQA/test.jsonl" # Test dataset (766 samples)
+data_root: "./benchmarks/RealWorldQA" # Root directory for media files
+
+# Prompt templates
+# Note: Pass entire question as is, as it already includes all formatting and instructions
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        {question}
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "question" # Question text (may include embedded choices)
+    answer_field: "answer" # Answer (letter for MCQ, text for open-ended)
+    image_path_field: "image_path" # Relative path to image
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0 # Greedy decoding
+    top_p: 1.0
+    max_tokens: 256
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy" # Main metric
+    extract_answer_fn: "extract_flexible" # Handles both letter and text answers
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   image_size: [384, 384]  # or whatever the model requires
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true

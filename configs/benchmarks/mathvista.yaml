@@ -1,0 +1,59 @@
+# MathVista Configuration
+# Comprehensive benchmark for mathematical reasoning in visual contexts
+# Includes diverse mathematical tasks with multi-choice and free-form questions
+
+# Dataset paths
+dataset_path: "./benchmarks/MathVista/data/testmini.json"  # Use testmini.json (1K samples) or test.json (5K samples)
+data_root: "./benchmarks/MathVista"
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Carefully examine the image and answer the following mathematical question based on what you observe.
+        
+        {question}
+        
+        Provide your answer directly and concisely. For numerical answers, provide just the number. For multiple-choice questions, provide the choice letter (A, B, C, D) or the full choice text. Be precise and show your reasoning if needed.
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "question"
+    answer_field: "answer"
+    image_path_field: "image"
+    id_field: "pid"
+    choices_field: "choices"
+    question_type_field: "question_type"
+    answer_type_field: "answer_type"
+    precision_field: "precision"
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0  # Greedy decoding for consistency
+    top_p: 1.0
+    max_tokens: 512  # Allow longer reasoning
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy"
+    # Type-aware evaluation:
+    #   - multi_choice: Letter or text matching against choices
+    #   - integer: Integer conversion and exact match
+    #   - float: Rounding to specified precision
+    #   - list: String representation match
+    #   - text: Normalized text match
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   image_min_pixels: 224 * 224
+#   image_max_pixels: 1280 * 28 * 28
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+    # Results include per-question-type metrics (multi_choice vs free_form, by answer type)
+

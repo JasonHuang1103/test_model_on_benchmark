@@ -1,0 +1,54 @@
+# OmniBench Configuration
+# Omni-modal benchmark with image + audio + text inputs
+
+# Dataset paths
+dataset_path: "./benchmarks/OmniBench/dataset/omnibench_dataset.jsonl" # Main dataset
+data_root: "./benchmarks/OmniBench/mm_data" # Root directory for audio and image files
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Your task is to accurately answer the following multiple-choice question based on the given image and audio.
+        Select the single most accurate answer from the given choices.
+        Question: {question}
+        Choices:
+        {choices}
+        Your answer should be a capital letter representing your choice (e.g., A, B, C, D, etc.). Don't generate any other text.
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "question"
+    options_field: "options" # String representation of a list
+    answer_field: "answer" # Full text of correct answer
+    audio_path_field: "audio_path" # Relative path from data_root
+    image_path_field: "image_path" # Relative path from data_root
+    index_field: "index" # Unique identifier
+    task_type_field: "task type"
+    audio_type_field: "audio type"
+    choices_separator: "\n" # How to join choices in prompt
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0 # Greedy decoding for MCQ
+    top_p: 1.0
+    max_tokens: 512
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy" # Main metric
+    extract_answer_fn: "extract_mcq_letter" # Function to extract A/B/C/D
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   fps: 2.0  # Not applicable for static images
+#   audio_sample_rate: 16000
+#   max_audio_length: 30  # seconds
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true

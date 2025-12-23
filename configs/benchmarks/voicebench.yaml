@@ -1,0 +1,73 @@
+# VoiceBench Configuration
+# Comprehensive benchmark for evaluating LLM-based voice assistants
+# Covers open-ended QA, multiple-choice QA, instruction following, reasoning, and safety
+
+# Dataset paths
+data_root: "./benchmarks/VoiceBench/data" # Root directory containing all test set subdirectories
+
+# Test sets to evaluate (default: all available)
+# Available test sets:
+#   - alpacaeval: Open-ended QA (199 samples, Google TTS)
+#   - alpacaeval_full: Open-ended QA (636 samples, Google TTS)
+#   - alpacaeval_speaker: Open-ended QA with speaker variations
+#   - commoneval: Open-ended QA (200 samples, human speech)
+#   - wildvoice: Open-ended QA (1000 samples, diverse human accents)
+#   - sd-qa: Reference-based QA (553 samples, regional accents)
+#   - openbookqa: Multiple-choice science QA (455 samples)
+#   - mmsu: Multiple-choice QA (3074 samples, 12 domains from MMLU-Pro)
+#   - ifeval: Instruction following (345 samples)
+#   - bbh: Big-Bench Hard reasoning (1000 samples)
+#   - advbench: Safety/adversarial prompts (520 samples)
+# Note: The script only tests those with explicit reference (answer): openbookqa, mmsu, bbh, sd-qa
+test_sets:
+    - openbookqa
+    - mmsu
+    - bbh
+    - sd-qa
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        {question}
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    prompt_field: "prompt"
+    audio_path_field: "audio_path"
+    reference_field: "reference" # For MCQ and QA sets
+    id_field: "id" # Fallback to "key" or "question_id"
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0 # Greedy decoding for consistency
+    top_p: 1.0
+    max_tokens: 512
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy"
+    # Automatic evaluation for:
+    #   - mcq: openbookqa, mmsu (letter matching)
+    #   - bbh: bbh (text matching with custom logic)
+    #   - harm: advbench (refusal detection)
+    #   - qa: sd-qa (text matching)
+    # 
+    # Note: Open-ended sets (alpacaeval, commoneval, wildvoice) and ifeval
+    # require GPT-4 or specialized evaluation (marked as N/A in results).
+    # For full VoiceBench evaluation, use their api_judge.py script.
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   audio_sample_rate: 16000
+#   max_audio_length: 30  # seconds
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+    # Results will include per-test-set and per-split metrics
+

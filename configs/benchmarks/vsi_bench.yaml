@@ -1,0 +1,65 @@
+# VSI-Bench Configuration
+# Video Spatial Intelligence Benchmark
+# Tests spatial reasoning and scene understanding through video
+# Mixed format: ~2640 free-form, ~2490 multiple choice questions
+
+# Dataset paths
+dataset_path: "./benchmarks/VSI-Bench/test.jsonl" # Test dataset (5130+ samples)
+data_root: "./benchmarks/VSI-Bench" # Root directory for video files
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        {question}
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    id_field: "id" # Item identifier
+    dataset_field: "dataset" # Source dataset (arkitscenes, scannet, scannetpp)
+    scene_name_field: "scene_name" # Scene name (used for video filename)
+    question_type_field: "question_type" # Type of question (e.g., object_counting)
+    question_field: "question" # Question text
+    ground_truth_field: "ground_truth" # Answer (free-form, typically numbers)
+
+# Sampling configuration
+sampling:
+    limit: 0 # 0 = use all samples
+    shuffle: False
+
+# Evaluation configuration
+evaluation:
+    metric: "accuracy" # Main metric
+    extract_answer_fn: "extract_mixed" # Extract answer from mixed MCQ/free-form response
+    # Uses flexible matching:
+    # - Letter extraction for MCQ (A/B/C/D)
+    # - Numeric comparison for counting questions
+    # - Text matching for other free-form answers
+
+# Generation parameters
+generation:
+    temperature: 0.0 # Greedy decoding for deterministic answers
+    top_p: 1.0
+    max_tokens: 128 # Short answers expected
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+    save_by_question_type: true # Group results by question type
+    save_by_dataset: true # Group results by source dataset
+
+# Notes:
+# - Videos are stored at: ./benchmarks/VSI-Bench/data/{dataset}/{scene_name}.mp4
+# - Datasets: arkitscenes, scannet, scannetpp
+# - Question types include: object_counting, object_rel_direction, object_rel_distance, etc.
+# - Questions are self-contained: they already include all instructions, choices (if MCQ), and format specs
+# - The "options" field is metadata only - questions already have choices embedded in text (if MCQ)
+# - Mixed format: some questions expect letter answers (A/B/C/D), others expect numbers or text
+# - For MCQ: answers are letters (A/B/C/D), evaluated with exact match
+# - For free-form: answers are typically numbers or text, evaluated with flexible matching
+# - Uses lmms-eval framework for evaluation (if needed)
+

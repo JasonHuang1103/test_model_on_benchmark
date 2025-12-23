@@ -1,0 +1,48 @@
+# V*Bench (Vstar) Benchmark Configuration
+# Fine-grained visual perception and spatial reasoning benchmark
+
+# Data paths
+dataset_path: ./benchmarks/Vstar/test_questions.jsonl
+data_root: ./benchmarks/Vstar
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        {question}
+
+# Field mappings for dataset (test_questions.jsonl format)
+field_mappings:
+    text_field: text # Full question with choices embedded
+    image_field: image # Relative image path
+    label_field: label # Answer letter (A/B/C/D)
+    question_id_field: question_id
+    category_field: category
+
+# Evaluation settings
+evaluation:
+    metric: exact_match
+    case_sensitive: false
+
+# Model settings
+model:
+    temperature: 0.0
+    top_p: 0.9
+    max_tokens: 512
+
+# Benchmark metadata
+metadata:
+    name: vstar
+    full_name: "V*Bench"
+    description: "Visual search and fine-grained perception benchmark with two subtasks: direct attributes and relative position"
+    test_types:
+        - direct_attributes
+        - relative_position
+    num_samples: 191 # Total samples across both test types
+    task_type: multiple_choice
+    modality: vision
+    answer_format: letter # A, B, C, D
+    correct_answer_field: label # Answer provided in 'label' field
+

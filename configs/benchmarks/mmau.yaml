@@ -1,0 +1,57 @@
+# MMAU Configuration
+# Massive Multi-Task Audio Understanding and Reasoning benchmark
+# Evaluates models on expert-level audio understanding across speech, sound, and music
+
+# Dataset paths
+dataset_path: "./benchmarks/MMAU/mmau-test-mini.json" # Test-mini dataset (1,000 samples)
+# dataset_path: "./benchmarks/MMAU/mmau-test.json"  # Full test dataset (9,000 samples, no answers)
+data_root: "./benchmarks/MMAU/test-mini-audios" # Root directory for audio files
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Listen carefully to the audio and answer the following multiple-choice question.
+        Select the single most accurate answer from the given choices.
+        Question: {question}
+        Choices:
+        {choices}
+        Provide your answer as the full text of the correct choice. You may also use the capital letter (A, B, C, D, etc.) representing your choice.
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "question"
+    choices_field: "choices" # List of choice strings
+    answer_field: "answer" # Full text of correct answer
+    audio_id_field: "audio_id" # Relative path from data_root
+    id_field: "id" # Unique identifier (UUID)
+    task_field: "task" # Audio task type (sound, music, speech)
+    difficulty_field: "difficulty" # Difficulty level (easy, medium, hard)
+    category_field: "category" # Main category
+    subcategory_field: "sub-category" # Sub-category
+    choices_separator: "\n" # How to join choices in prompt
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0 # Greedy decoding for MCQ
+    top_p: 1.0
+    max_tokens: 512
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy" # Main metric
+    extract_answer_fn: "extract_text_with_token_match" # Extract full text, not just letter
+    # MMAU uses token-based exact matching (same as MMAR)
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   audio_sample_rate: 16000
+#   max_audio_length: 30  # seconds
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true

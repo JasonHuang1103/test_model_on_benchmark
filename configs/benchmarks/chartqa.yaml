@@ -1,0 +1,55 @@
+# ChartQA Configuration
+# Visual question answering benchmark for charts with logical and visual reasoning
+# 2500 test samples with numeric and textual free-form answers
+
+# Dataset paths
+dataset_path: "./benchmarks/ChartQA/test.jsonl"
+data_root: "./benchmarks/ChartQA"
+
+# Prompt templates
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    user: |
+        Carefully examine the chart image and answer the following question based on what you observe.
+        
+        Question: {question}
+        
+        Provide your answer directly and concisely. If the answer is a number, provide just the number. If it's Yes or No, provide just Yes or No. Be precise and brief.
+
+# Field mappings (how to extract fields from dataset items)
+field_mappings:
+    question_field: "query"
+    answer_field: "label"
+    image_path_field: "image_path"
+    id_field: "imgname"
+    type_field: "type"
+
+# Sampling parameters (override model defaults if needed)
+sampling:
+    temperature: 0.0  # Greedy decoding for consistency
+    top_p: 1.0
+    max_tokens: 128  # Short answers expected
+
+# Evaluation settings
+evaluation:
+    metric: "accuracy"  # Relaxed matching with numeric tolerance
+    numeric_tolerance: 0.05  # 5% relative error tolerance for numeric answers
+    # Evaluation uses:
+    #   - Numeric matching with tolerance for number answers
+    #   - Relaxed text matching for text answers
+    #   - Normalization (lowercase, whitespace, punctuation)
+
+# Media settings (inherits from model config, can override here)
+# preprocessing:
+#   image_min_pixels: 224 * 224
+#   image_max_pixels: 1280 * 28 * 28
+
+# Output settings
+output:
+    save_predictions: true
+    save_errors: true
+    save_metadata: true
+    # Results include per-question-type metrics (human vs augmented)
+

@@ -1,0 +1,54 @@
+# VideoMMMU Benchmark Configuration
+# Multimodal video understanding benchmark across three cognitive levels:
+# - Perception: Direct observation and recognition (all MCQ)
+# - Comprehension: Understanding relationships and concepts (all MCQ)
+# - Adaptation: Applying knowledge to new scenarios (mixed: ~280 MCQ + ~20 open)
+
+# Dataset paths (will load all three JSON files)
+dataset_path: "./benchmarks/VideoMMMU/data" # Directory containing the three JSON files
+data_root: "./benchmarks/VideoMMMU"
+
+# Prompt templates (supports both MCQ and open questions)
+prompt_template:
+    system: |
+        You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech.
+
+    # Template for multiple-choice questions
+    mcq: |
+        Look at the image carefully and answer the following question.
+        Question: {question}
+        Choices:
+        {choices}
+        Provide only the letter of the correct answer (A, B, C, D, etc.). Do not include any explanation.
+    
+    # Template for open (free response) questions
+    open: |
+        Look at the image carefully and answer the following question.
+        Question: {question}
+        Provide a concise answer. If the answer is a number, provide only the number without units or explanation.
+
+# Field mappings
+field_mappings:
+    id_field: "id" # Item identifier (used to construct image path)
+    question_field: "question" # Question text (may contain <image 1> tags)
+    answer_field: "answer" # Answer: letter (A/B/C/D/...) for MCQ, text/number for open
+    options_field: "options" # List of option strings (empty for open questions)
+    category_field: "category" # Cognitive level (Adaptation/Perception/Comprehension)
+    question_type_field: "question_type" # Question type: "multiple-choice" (default) or "open"
+
+# Sampling configuration
+sampling:
+    limit: 0 # 0 = use all samples from all three datasets
+    shuffle: False
+
+# Evaluation configuration
+evaluation:
+    metric: "accuracy"
+    extract_answer_fn: "adaptive" # Adaptive extraction based on question type (MCQ letter or open text/number)
+    combine_results: True # Combine results from all three datasets into one report
+    
+    # Evaluation settings for open questions
+    open_question_settings:
+        numeric_tolerance: 0.01 # Tolerance for numeric answers (absolute or 0.1% relative)
+        text_matching: "flexible" # Use flexible text matching (contains, partial match)
+
